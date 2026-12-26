@@ -1,0 +1,124 @@
+:root {
+  --bg-main: #FAF6F1;
+  --bg-card: #FFFFFF;
+  --bg-soft: #F3EAE0;
+  --text-main: #2C1E1A;
+  --text-muted: #6D584F;
+  --accent: #6D4C41;
+  --accent-dark: #3E2723;
+  --accent-gold: #C88A3B;
+  --border-color: #E6D9CC;
+}
+
+.dark {
+  --bg-main: #181210;
+  --bg-card: #231B18;
+  --bg-soft: #2E231F;
+  --text-main: #F5EFEA;
+  --text-muted: #BCA89F;
+  --accent: #D7A86E;
+  --accent-dark: #F3D5B5;
+  --accent-gold: #E6B16A;
+  --border-color: #3D2F29;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  height: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.bg-theme-main { background-color: var(--bg-main); }
+.bg-theme-card { background-color: var(--bg-card); }
+.bg-theme-soft { background-color: var(--bg-soft); }
+.text-theme-main { color: var(--text-main); }
+.text-theme-muted { color: var(--text-muted); }
+.text-theme-accent { color: var(--accent); }
+.border-theme { border-color: var(--border-color); }
+
+/* Safe area for mobile notch & home bar */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.safe-bottom {
+  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+/* Formula Box */
+.formula-card {
+  background-color: var(--bg-soft);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.75rem;
+  padding: 0.85rem 1rem;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.9rem;
+  overflow-x: auto;
+  color: var(--text-main);
+}
+
+/* Custom Range Slider */
+input[type="range"].trigo-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--border-color);
+  border-radius: 999px;
+  outline: none;
+}
+input[type="range"].trigo-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg-card);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  cursor: pointer;
+}
+
+/* Mobile Focus / Fullscreen Mode */
+body.focus-mode header#mainHeader {
+  display: none;
+}
+body.focus-mode #exitFocusBtn {
+  display: flex;
+}
+#exitFocusBtn {
+  display: none;
+}
+
+/* Canvas responsiveness */
+canvas.sim-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 0.75rem;
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-color);
+}
