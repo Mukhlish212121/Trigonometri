@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#3E2723">
+  <title>TrigoLab — Modul & Simulasi Trigonometri Interaktif</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body class="bg-theme-main text-theme-main min-h-[100dvh] flex flex-col">
+
+  <!-- Floating Exit Fullscreen Button (Mobile Focus Mode) -->
+  <button id="exitFocusBtn" type="button" title="Keluar Mode Layar Penuh"
+    class="fixed top-3 right-3 z-50 items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#3E2723]/90 text-white text-xs font-semibold shadow-lg backdrop-blur">
+    <span>✕ Keluar Fullscreen</span>
+  </button>
+
+  <!-- Top Header -->
+  <header id="mainHeader" class="sticky top-0 z-30 bg-theme-card/90 backdrop-blur border-b border-theme safe-top">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <button id="openDrawerBtn" type="button" class="lg:hidden p-2 -ml-2 rounded-xl hover:bg-theme-soft text-theme-main" aria-label="Daftar Bab">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+          </svg>
+        </button>
+        <div class="w-8 h-8 rounded-xl bg-[#6D4C41] text-white flex items-center justify-center font-extrabold text-sm shadow-sm">
+          θ
+        </div>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-base leading-none text-theme-main">TrigoLab</h1>
+          <p class="text-[11px] text-theme-muted leading-tight">Materi Lengkap Trigonometri</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button type="button" data-tab="materi" class="desktop-tab px-4 py-1.5 rounded-xl text-sm transition">Materi (12 Bab)</button>
+        <button type="button" data-tab="simulasi" class="desktop-tab px-4 py-1.5 rounded-xl text-sm transition">Simulasi & Kalkulator</button>
+        <button type="button" data-tab="kuis" class="desktop-tab px-4 py-1.5 rounded-xl text-sm transition">Kuis Interaktif</button>
+      </nav>
+
+      <!-- Action Buttons: Fullscreen & Dark Mode -->
+      <div class="flex items-center gap-1.5">
+        <button id="fullscreenBtn" type="button" title="Mode Layar Penuh (Mobile Fullscreen)"
+          class="p-2 rounded-xl bg-theme-soft text-theme-main hover:opacity-80 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5v-4m0 4h-4m4 0l-5-5"/>
+          </svg>
+          <span class="hidden sm:inline">Fullscreen</span>
+        </button>
+        <button id="themeToggleBtn" type="button" title="Ganti Tema Terang / Gelap"
+          class="p-2 rounded-xl bg-theme-soft text-theme-main hover:opacity-80 transition">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bab Drawer -->
+  <div id="mobileDrawer" class="fixed inset-0 z-50 hidden lg:hidden">
+    <div id="drawerBackdrop" class="absolute inset-0 bg-black/50 backdrop-blur-xs"></div>
+    <aside class="relative w-72 max-w-[82vw] h-full bg-theme-card border-r border-theme flex flex-col safe-top safe-bottom">
+      <div class="px-4 h-14 border-b border-theme flex items-center justify-between">
+        <span class="font-bold text-sm text-theme-main">Daftar 12 Bab Materi</span>
+        <button id="closeDrawerBtn" type="button" class="p-1.5 rounded-lg hover:bg-theme-soft text-theme-muted">✕</button>
+      </div>
+      <div id="mobileBabList" class="flex-1 overflow-y-auto p-3 space-y-1"></div>
+    </aside>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 pb-24 md:pb-10">
+
+    <!-- VIEW 1: MATERI -->
+    <section id="view-materi" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Desktop Sidebar -->
+      <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-20 bg-theme-card border border-theme rounded-2xl p-3 shadow-sm">
+        <input id="searchBab" type="search" placeholder="Cari bab atau rumus..."
+          class="w-full mb-3 px-3 py-2 rounded-xl bg-theme-soft border border-theme text-xs text-theme-main focus:outline-none">
+        <div id="desktopBabList" class="space-y-1 max-h-[70vh] overflow-y-auto pr-1"></div>
+      </aside>
+
+      <!-- Detail Content -->
+      <div id="materiDetail" class="lg:col-span-8 xl:col-span-9"></div>
+    </section>
+
+    <!-- VIEW 2: SIMULASI & KALKULATOR -->
+    <section id="view-simulasi" class="hidden space-y-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-theme-main">Laboratorium Simulasi Interaktif</h2>
+        <p class="text-sm text-theme-muted">Geser sudut, amati perubahan grafik, atau hitung langsung simulasi proyek pengukuran pohon & atap rumah.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Sim 1: Lingkaran Satuan -->
+        <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-base mb-1">1. Lingkaran Satuan, Kuadran & Sudut Ganda</h3>
+          <p class="text-xs text-theme-muted mb-4">Putar sudut θ untuk melihat sin, cos, tan, serta sudut ganda 2θ.</p>
+          <div class="flex flex-col items-center">
+            <canvas id="unitCircleCanvas" class="sim-canvas max-w-[300px] mb-4"></canvas>
+          </div>
+          <div class="mb-3">
+            <div class="flex justify-between text-xs font-semibold mb-1.5">
+              <span>Sudut θ: <strong id="simAngleVal" class="text-theme-accent">45°</strong></span>
+              <span id="simRadVal" class="text-theme-muted">0.79 rad</span>
+              <span id="simQuadVal" class="text-theme-accent">Kuadran I</span>
+            </div>
+            <input id="simAngleSlider" type="range" min="0" max="360" value="45" class="trigo-slider">
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2 rounded-xl bg-theme-soft"><div class="text-theme-muted">sin θ</div><div id="simSin" class="font-bold text-sm">0.707</div></div>
+            <div class="p-2 rounded-xl bg-theme-soft"><div class="text-theme-muted">cos θ</div><div id="simCos" class="font-bold text-sm">0.707</div></div>
+            <div class="p-2 rounded-xl bg-theme-soft"><div class="text-theme-muted">tan θ</div><div id="simTan" class="font-bold text-sm">1.000</div></div>
+            <div class="p-2 rounded-xl bg-theme-soft col-span-1"><div class="text-theme-muted">sin 2θ</div><div id="simSin2" class="font-bold text-sm">1.000</div></div>
+            <div class="p-2 rounded-xl bg-theme-soft col-span-2"><div class="text-theme-muted">cos 2θ</div><div id="simCos2" class="font-bold text-sm">0.000</div></div>
+          </div>
+        </div>
+
+        <!-- Sim 2: Grafik Fungsi -->
+        <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-base">2. Transformasi Grafik Trigonometri</h3>
+              <p class="text-xs text-theme-muted">y = a · f(b(x − c)) + d</p>
+            </div>
+            <select id="graphFunc" class="px-3 py-1.5 rounded-xl bg-theme-soft border border-theme text-xs font-bold text-theme-main">
+              <option value="sin">y = sin x</option>
+              <option value="cos">y = cos x</option>
+              <option value="tan">y = tan x</option>
+            </select>
+          </div>
+          <canvas id="graphCanvas" class="sim-canvas mb-3"></canvas>
+          <div id="graphFormulaOut" class="formula-card text-center text-xs mb-3"></div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <div class="flex justify-between mb-1"><span>Amplitudo (a)</span><b id="valGraphA">1.0</b></div>
+              <input id="graphA" type="range" min="-3" max="3" step="0.5" value="1" class="trigo-slider">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Periode (b)</span><b id="valGraphB">1.0</b></div>
+              <input id="graphB" type="range" min="0.5" max="3" step="0.5" value="1" class="trigo-slider">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Fase (c)</span><b id="valGraphC">0°</b></div>
+              <input id="graphC" type="range" min="-180" max="180" step="15" value="0" class="trigo-slider">
+            </div>
+            <div>
+              <div class="flex justify-between mb-1"><span>Vertikal (d)</span><b id="valGraphD">0.0</b></div>
+              <input id="graphD" type="range" min="-2" max="2" step="0.5" value="0" class="trigo-slider">
+            </div>
+          </div>
+        </div>
+
+        <!-- Sim 3: Kalkulator Proyek A (Buku Terbidik) -->
+        <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-base mb-1">3. Kalkulator Tinggi Pohon (Metode Buku)</h3>
+          <p class="text-xs text-theme-muted mb-4">H = d · (b / x) + t₀ (posisi berdiri)</p>
+          <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+            <label class="block">
+              <span class="text-theme-muted">Tinggi Buku b (cm)</span>
+              <input id="treeBook" type="number" value="20" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+            <label class="block">
+              <span class="text-theme-muted">Jarak Mata-Buku x (cm)</span>
+              <input id="treeArm" type="number" value="50" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+            <label class="block">
+              <span class="text-theme-muted">Jarak ke Pohon d (m)</span>
+              <input id="treeDist" type="number" value="15" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+            <label class="block">
+              <span class="text-theme-muted">Tinggi Mata t₀ (m)</span>
+              <input id="treeEye" type="number" step="0.1" value="1.6" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-theme-soft"><div class="text-theme-muted">tan θ</div><div id="outTreeTan" class="font-bold text-sm">0.40</div></div>
+            <div class="p-2.5 rounded-xl bg-theme-soft"><div class="text-theme-muted">Sudut θ</div><div id="outTreeDeg" class="font-bold text-sm">21.80°</div></div>
+            <div class="p-2.5 rounded-xl bg-[#6D4C41] text-white"><div class="opacity-80">Tinggi Total</div><div id="outTreeTotal" class="font-bold text-sm">7.60 m</div></div>
+          </div>
+        </div>
+
+        <!-- Sim 4: Kalkulator Proyek B (Atap Rumah) -->
+        <div class="bg-theme-card border border-theme rounded-2xl p-5 shadow-sm">
+          <h3 class="font-bold text-base mb-1">4. Kalkulator Kemiringan Atap Rumah</h3>
+          <p class="text-xs text-theme-muted mb-4">Segitiga sama kaki: a = w / 2, tan θ = t / a</p>
+          <div class="grid grid-cols-2 gap-3 text-xs mb-4">
+            <label class="block">
+              <span class="text-theme-muted">Lebar Bangunan w (m)</span>
+              <input id="roofWidth" type="number" step="0.5" value="4" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+            <label class="block">
+              <span class="text-theme-muted">Tinggi Atap t (m)</span>
+              <input id="roofHeight" type="number" step="0.5" value="3" class="mt-1 w-full px-3 py-2 rounded-xl bg-theme-soft border border-theme text-sm font-semibold">
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-center text-xs mb-2">
+            <div class="p-2.5 rounded-xl bg-theme-soft"><div class="text-theme-muted">Sisi Miring (r)</div><div id="outRoofR" class="font-bold text-sm">3.61 m</div></div>
+            <div class="p-2.5 rounded-xl bg-[#6D4C41] text-white"><div class="opacity-80">Kemiringan (θ)</div><div id="outRoofDeg" class="font-bold text-sm">56.31°</div></div>
+          </div>
+          <div id="outRoofDouble" class="formula-card text-center text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: KUIS -->
+    <section id="view-kuis" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold text-theme-main">Kuis Evaluasi Trigonometri</h2>
+          <p class="text-sm text-theme-muted">10 soal mencakup seluruh materi dari sudut dasar hingga pertidaksamaan.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="kuisScore" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-theme-soft text-theme-accent">Skor: 0 / 10</span>
+          <button id="resetKuisBtn" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl border border-theme bg-theme-card hover:bg-theme-soft transition">Ulangi</button>
+        </div>
+      </div>
+      <div id="kuisContainer" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-theme-card/95 backdrop-blur border-t border-theme safe-bottom">
+    <div class="grid grid-cols-3 h-14">
+      <button type="button" data-tab="materi" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-theme-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Materi</span>
+      </button>
+      <button type="button" data-tab="simulasi" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-theme-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>Simulasi</span>
+      </button>
+      <button type="button" data-tab="kuis" class="flex flex-col items-center justify-center gap-0.5 text-[11px] text-theme-muted">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Kuis</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modular JS Scripts (works on file:// and web server) -->
+  <script src="./js/data-materi.js"></script>
+  <script src="./js/simulasi.js"></script>
+  <script src="./js/kuis.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
